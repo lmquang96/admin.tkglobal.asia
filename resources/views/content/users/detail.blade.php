@@ -65,15 +65,21 @@
                   <label class="col-sm-3 col-form-label">Loại tài khoản</label>
                   <div class="col-sm-9">
                     <select id="account_type" class="select2 form-select" name="account_type">
-                      <option value="Individual"
-                        {{ !empty($userle->account_type) && $user->account_type == 'Individual' ? 'selected' : '' }}>
-                        Cá nhân</option>
-                      <option value="Company"
-                        {{ !empty($user->account_type) && $user->account_type == 'Company' ? 'selected' : '' }}>
-                        Doanh nghiệp</option>
-                      <option value="Individual Business"
-                        {{ !empty($user->account_type) && $user->account_type == 'Individual Business' ? 'selected' : '' }}>
-                        Doanh nghiệp Cá Thể</option>
+                      <option value="domestic_individual"
+                        {{ !empty($userle->account_type) && $user->account_type == 'domestic_individual' ? 'selected' : '' }}>
+                        Cá nhân trong nước</option>
+                      <option value="individual_business"
+                        {{ !empty($user->account_type) && $user->account_type == 'individual_business' ? 'selected' : '' }}>
+                        Hộ kinh doanh</option>
+                      <option value="domestic_company"
+                        {{ !empty($user->account_type) && $user->account_type == 'domestic_company' ? 'selected' : '' }}>
+                        Công ty trong nước</option>
+                      <option value="foreign_individual"
+                        {{ !empty($user->account_type) && $user->account_type == 'foreign_individual' ? 'selected' : '' }}>
+                        Cá nhân nước ngoài</option>
+                      <option value="foreign_company"
+                        {{ !empty($user->account_type) && $user->account_type == 'foreign_company' ? 'selected' : '' }}>
+                        Công ty nước ngoài</option>
                     </select>
                   </div>
                 </div>
