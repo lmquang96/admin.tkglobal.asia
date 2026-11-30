@@ -8,10 +8,12 @@ use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
 use App\Models\Profile;
 use App\Models\Conversion;
+use App\Models\Click;
 
 class Utilities extends Controller
 {
   const SHOPEE_CAMPAIGN_ID = 40;
+  const VAT_RATE = 1.08;
 
   public function view() {
     return view('content.utilities.index');
@@ -25,12 +27,35 @@ class Utilities extends Controller
 
     foreach ($array as $sheet) {
       foreach ($sheet as $key => $row) {
+        // dd($row);
         $pubRate = 0.8;
         $sysRate = 0.2;
 
-        $affiliateId = isset($row['sub_id1']) ? $row['sub_id1'] : '';
+        $clickId = isset($row['sub_id1']) ? $row['sub_id1'] : '';
+        $sub1 = isset($row['sub_id2']) ? $row['sub_id2'] : '';
+        $sub2 = isset($row['sub_id3']) ? $row['sub_id3'] : '';
+        $sub3 = isset($row['sub_id4']) ? $row['sub_id4'] : '';
+        $sub4 = isset($row['sub_id5']) ? $row['sub_id5'] : '';
 
-        $userId = Profile::where('affiliate_id', $affiliateId)->pluck('user_id')->first();
+        $clickData = Click::where('code', $clickId)->first();
+
+        if (empty($clickData)) {
+          $clickData = Click::where('code', '174e2fc08290a00947988d3bcd7509053c924030')->first();
+        }
+
+        if (!empty($sub1) && $clickData->linkHistory) {
+          $clickData->linkHistory->update([
+            'sub1' => $sub1,
+            'sub2' => $sub2,
+            'sub3' => $sub3,
+            'sub4' => $sub4
+          ]);
+        }
+
+        $userId = $clickData->linkHistory->user_id;
+        $clickId = $clickData->id;
+        $campaginId = $clickData->linkHistory->campaign_id;
+
         if (!$userId) {
           continue;
         }
@@ -41,12 +66,18 @@ class Utilities extends Controller
         $sumcom = $row['tong_hoa_hong_san_phamd'];
         $status = 'Pending';
 
-        $commissionPub = $sumcom * $pubRate * 0.99;
-        $commissionSys = $sumcom * $sysRate * 0.99;
+        $accountType = Profile::where('user_id', $userId)->pluck('account_type')->first();
+
+        $foreignVAT = $this->getForeignVAT($accountType);
+        $saleVAT = $this->getSaleVAT($accountType);
+
+        $commissionPub = $sumcom * $pubRate / (self::VAT_RATE * $foreignVAT);
+        $commissionSys = $sumcom * $sysRate / (self::VAT_RATE * $foreignVAT);
+
+        $sales = floatval($sales) / ($saleVAT * $foreignVAT);
 
         $productCode = $row['item_id'].'_'.$row['id_model'].($row['promotion_id'] ? '_'.$row['promotion_id'] : '');
         $productName = $row['ten_item'].' | '.$row['ten_shop'];
-        $campaginId = self::SHOPEE_CAMPAIGN_ID;
 
         $insertData[] = [
           'code' => sha1(time() + $key),
@@ -60,45 +91,44 @@ class Utilities extends Controller
           'product_code' => $productCode,
           'product_name' => $productName,
           'campaign_id' => $campaginId,
-          'click_id' => 47600,
+          'click_id' => $clickId,
           'user_id' => $userId,
           'created_at' => Carbon::now(),
-          'updated_at' => Carbon::now(),
-          'comment' => 'payment 202601-4'
+          'updated_at' => Carbon::now()
         ];
       }
     }
 
     try {
       foreach ($insertData as $item) {
-        Conversion::insert($item);
-        // Conversion::upsert(
-        //   [
-        //     $item
-        //   ],
-        //   [
-        //     'campaign_id',
-        //     'order_code',
-        //     'product_code',
-        //   ],
-        //   [
-        //     'unit_price',
-        //     'quantity',
-        //     'commission_pub',
-        //     'commission_sys',
-        //     'updated_at',
-        //     'comment',
-        //     'order_time'
-        //   ]
-        // );
+        // Conversion::insert($item);
+        Conversion::upsert(
+          [
+            $item
+          ],
+          [
+            'campaign_id',
+            'order_code',
+            'product_code',
+          ],
+          [
+            'unit_price',
+            'quantity',
+            'commission_pub',
+            'commission_sys',
+            'updated_at',
+            'comment',
+            'order_time'
+          ]
+        );
       }
       // Conversion::insert($insertData);
 
-      // Conversion::removeDup(
-      //   $campaginId,
-      //   Carbon::now()->subDays(120)->format('Y-m-d'),
-      //   Carbon::now()->format('Y-m-d')
-      // );
+      Conversion::removeDup(
+        $campaginId,
+        Carbon::now()->subDays(120)->format('Y-m-d'),
+        Carbon::now()->format('Y-m-d')
+      );
 
       return response()->json([
         'status' => 200,
@@ -110,5 +140,67 @@ class Utilities extends Controller
         'message' => $th
       ], 400);
     }
+  }
+
+  private function getForeignVAT($type) {
+    $rate = 1;
+    switch ($type) {
+      case 'domestic_individual':
+        $rate = 1;
+        break;
+
+      case 'individual_business':
+        $rate = 1;
+        break;
+
+      case 'domestic_company':
+        $rate = 1;
+        break;
+
+      case 'foreign_individual':
+        $rate = 1.1;
+        break;
+
+      case 'foreign_company':
+        $rate = 1.1;
+        break;
+      
+      default:
+        # code...
+        break;
+    }
+
+    return $rate;
+  }
+
+  private function getSaleVAT($type) {
+    $rate = 1;
+    switch ($type) {
+      case 'domestic_individual':
+        $rate = 1;
+        break;
+
+      case 'individual_business':
+        $rate = 1;
+        break;
+
+      case 'domestic_company':
+        $rate = 1;
+        break;
+
+      case 'foreign_individual':
+        $rate = self::VAT_RATE;
+        break;
+
+      case 'foreign_company':
+        $rate = self::VAT_RATE;
+        break;
+      
+      default:
+        # code...
+        break;
+    }
+
+    return $rate;
   }
 }
