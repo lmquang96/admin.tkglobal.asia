@@ -72,11 +72,12 @@ class Dashboard extends Controller
     $totalConversion = $query->count();
 
     $clickCount = Click::query()
-    ->join('link_histories', 'link_histories.id', '=', 'clicks.link_history_id')
     ->whereBetween('clicks.created_at', [$sDate.' 00:00:00', $eDate.' 23:59:59'])
     ->when($byBusiness && !empty($byBusiness), function($q) use($byBusiness) {
       $geo = $byBusiness == 'TKFUNNEL' ? 'hk' : 'vn';
-      return $q->join('campaigns', 'campaigns.id', '=', 'link_histories.campaign_id')
+      return $q
+        ->join('link_histories', 'link_histories.id', '=', 'clicks.link_history_id')
+        ->join('campaigns', 'campaigns.id', '=', 'link_histories.campaign_id')
         ->where('campaigns.geo', $geo);
     })
     ->selectRaw('count(*) cnt')
