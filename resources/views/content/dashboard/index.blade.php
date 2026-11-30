@@ -74,7 +74,7 @@
           <div class="card card-tale">
             <div class="card-body">
               <p class="mb-4">Lượt click</p>
-              <p class="fs-26 mb-2">{{ $clickCount }}</p>
+              <p class="fs-26 mb-2">{{ number_format($clickCount, 0, ',', '.') }}</p>
               <p>{{ round($clickCountChange, 2) }}% ({{ $subDays + 1 }} ngày trước)</p>
             </div>
           </div>
@@ -107,7 +107,7 @@
           <div class="card card-dark-blue">
             <div class="card-body">
               <p class="mb-4">Số chuyển đổi</p>
-              <p class="fs-26 mb-2">{{ $totalConversion }}</p>
+              <p class="fs-26 mb-2">{{ number_format($totalConversion, 0, ',', '.') }}</p>
               <p>{{ round($totalConversionChange, 2) }}% ({{ $subDays + 1 }} ngày trước)</p>
             </div>
           </div>
