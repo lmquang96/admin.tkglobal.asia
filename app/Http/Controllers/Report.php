@@ -65,6 +65,8 @@ class Report extends Controller
 
     $clicks = $clicks->keyBy($group == 'order_time' ? 'date' : $group)->toArray();
 
+    dd($clicks);
+
     $campaigns = Campaign::where('status', 1)->get();
 
     return view('content.reports.performance', compact('data', 'clicks', 'totalConversion', 'clickCount', 'totalPrice', 'totalCom', 'totalComSys', 'campaigns'));
