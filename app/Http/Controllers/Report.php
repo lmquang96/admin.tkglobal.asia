@@ -113,7 +113,10 @@ class Report extends Controller
 
     $data = $data
     ->orderByDesc('conversions.order_time')
-    ->paginate(self::PER_PAGE)
+    ->paginate(
+      perPage: self::PER_PAGE,
+      total: (int) $totalConversion
+    )
     ->withQueryString();
 
     // $totalConversion = $data->count();
