@@ -73,25 +73,68 @@ class Report extends Controller
   public function order(Request $request, ReportService $reportService) {
     $data = $reportService->getOrdersQueryBuilderObject($request);
 
-    $totalConversion = $data->count();
+    $commissionMultiplier = $request->keyword == 'Shopee'
+    ? '1'
+    : 'conversions.quantity';
 
-    $totalPrice = $data->get()->sum(function ($item) {
-      return $item->quantity * $item->unit_price;
-    });
+    $summary = (clone $data)
+    ->select([])
+    ->selectRaw("
+        COUNT(*) AS total_conversion,
 
-    $totalCom = $data->get()->sum(function ($item) use ($request) {
-      return ($request->keyword == 'Shopee' ? 1 : $item->quantity) * $item->commission_pub;
-    });
+        COALESCE(
+            SUM(conversions.quantity * conversions.unit_price),
+            0
+        ) AS total_price,
 
-    $totalComSys = $data->get()->sum(function ($item) use ($request) {
-      return ($request->keyword == 'Shopee' ? 1 : $item->quantity) * $item->commission_sys;
-    });
+        COALESCE(
+            SUM({$commissionMultiplier} * conversions.commission_pub),
+            0
+        ) AS total_com,
 
-    $totalQuantity = $data->get()->sum(function ($item) {
-      return $item->quantity;
-    });
+        COALESCE(
+            SUM({$commissionMultiplier} * conversions.commission_sys),
+            0
+        ) AS total_com_sys,
 
-    $data = $data->orderBy('order_time', 'desc')->paginate(self::PER_PAGE)->withQueryString();
+        COALESCE(
+            SUM(conversions.quantity),
+            0
+        ) AS total_quantity
+    ")
+    ->reorder()
+    ->first();
+
+    $totalConversion = $summary->total_conversion;
+    $totalPrice = $summary->total_price;
+    $totalCom = $summary->total_com;
+    $totalComSys = $summary->total_com_sys;
+    $totalQuantity = $summary->total_quantity;
+
+    $data = $data
+    ->orderByDesc('conversions.order_time')
+    ->paginate(self::PER_PAGE)
+    ->withQueryString();
+
+    // $totalConversion = $data->count();
+
+    // $totalPrice = $data->get()->sum(function ($item) {
+    //   return $item->quantity * $item->unit_price;
+    // });
+
+    // $totalCom = $data->get()->sum(function ($item) use ($request) {
+    //   return ($request->keyword == 'Shopee' ? 1 : $item->quantity) * $item->commission_pub;
+    // });
+
+    // $totalComSys = $data->get()->sum(function ($item) use ($request) {
+    //   return ($request->keyword == 'Shopee' ? 1 : $item->quantity) * $item->commission_sys;
+    // });
+
+    // $totalQuantity = $data->get()->sum(function ($item) {
+    //   return $item->quantity;
+    // });
+
+    // $data = $data->orderBy('order_time', 'desc')->paginate(self::PER_PAGE)->withQueryString();
 
     $campaigns = Campaign::where('status', 1)->get();
 
