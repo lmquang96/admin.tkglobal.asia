@@ -52,7 +52,7 @@ class Report extends Controller
     $data = $data->paginate(self::PER_PAGE)->withQueryString();
 
     if ($group == 'order_time') {
-      $groupSelect = "date_format(clicks.created_at, '%Y-%m-%d') date";
+      $groupSelect = "date_format(click_summaries.date, '%Y-%m-%d') date";
     }
 
     $clicks = $reportService->getPerformanceClickQueryBuilderObject($request, $group, $groupSelect);
@@ -118,26 +118,6 @@ class Report extends Controller
       total: (int) $totalConversion
     )
     ->withQueryString();
-
-    // $totalConversion = $data->count();
-
-    // $totalPrice = $data->get()->sum(function ($item) {
-    //   return $item->quantity * $item->unit_price;
-    // });
-
-    // $totalCom = $data->get()->sum(function ($item) use ($request) {
-    //   return ($request->keyword == 'Shopee' ? 1 : $item->quantity) * $item->commission_pub;
-    // });
-
-    // $totalComSys = $data->get()->sum(function ($item) use ($request) {
-    //   return ($request->keyword == 'Shopee' ? 1 : $item->quantity) * $item->commission_sys;
-    // });
-
-    // $totalQuantity = $data->get()->sum(function ($item) {
-    //   return $item->quantity;
-    // });
-
-    // $data = $data->orderBy('order_time', 'desc')->paginate(self::PER_PAGE)->withQueryString();
 
     $campaigns = Campaign::where('status', 1)->get();
 

@@ -4,6 +4,7 @@ namespace App\Services\Report;
 
 use App\Models\Conversion;
 use App\Models\Click;
+use App\Models\ClickSummary;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
@@ -203,9 +204,9 @@ class ReportService
 
   public function getPerformanceClickQueryBuilderObject($request, $group, $groupSelect)
   {
-    if (in_array($group, ['user_id'])) {
-      $groupSelect = 'link_histories.'.$groupSelect;
-    }
+    // if (in_array($group, ['user_id'])) {
+    //   $groupSelect = 'link_histories.'.$groupSelect;
+    // }
 
     $hasCampaignFilter = $request->anyFilled([
       'keyword',
@@ -214,60 +215,56 @@ class ReportService
 
     $hasProfileFilter = $request->filled('affiliate_id');
 
-    $clicks = Click::query()
-      ->join(
-        'link_histories',
-        'link_histories.id',
+    $clicks = ClickSummary::query()
+    ->when($hasCampaignFilter, function ($q) {
+      $q->join(
+        'campaigns',
+        'campaigns.id',
         '=',
-        'clicks.link_history_id'
-      )
-      ->when($hasCampaignFilter, function ($q) {
-        $q->join(
-          'campaigns',
-          'campaigns.id',
-          '=',
-          'link_histories.campaign_id'
-        );
-      })
-      ->when($hasProfileFilter, function ($q) {
-        $q->join(
-          'profiles',
-          'profiles.user_id',
-          '=',
-          'link_histories.user_id'
-        );
-      })
-      ->when($request->filled('date'), function ($q) use ($request) {
-        $dateArray = explode(' - ', $request->date);
+        'click_summaries.campaign_id'
+      );
+    })
+    ->when($hasProfileFilter, function ($q) {
+      $q->join(
+        'profiles',
+        'profiles.user_id',
+        '=',
+        'click_summaries.user_id'
+      );
+    })
+    ->when($request->filled('date'), function ($q) use ($request) {
+      $dateArray = explode(' - ', $request->date);
 
-        $q->whereBetween('clicks.created_at', [
-          $dateArray[0] . ' 00:00:00',
-          $dateArray[1] . ' 23:59:59',
-        ]);
-      })
-      ->when($request->filled('keyword'), function ($q) use ($request) {
-        $q->where(
-          'campaigns.name',
-          'like',
-          '%' . $request->keyword . '%'
-        );
-      })
-      ->when($request->filled('by_business'), function ($q) use ($request) {
-        $geo = $request->by_business == 'TKFUNNEL'
-          ? 'hk'
-          : 'vn';
+      $q->whereBetween('click_summaries.date', [
+        $dateArray[0],
+        $dateArray[1],
+      ]);
+    })
+    ->when($request->filled('keyword'), function ($q) use ($request) {
+      $q->where(
+        'campaigns.name',
+        'like',
+        '%' . $request->keyword . '%'
+      );
+    })
+    ->when($request->filled('by_business'), function ($q) use ($request) {
+      $geo = $request->by_business == 'TKFUNNEL'
+        ? 'hk'
+        : 'vn';
 
-        $q->where('campaigns.geo', $geo);
-      })
-      ->when($request->filled('affiliate_id'), function ($q) use ($request) {
-        $q->where(
-          'profiles.affiliate_id',
-          (string) $request->affiliate_id
-        );
-      })
-      ->where('link_histories.user_id', '!=', 8)
-      ->selectRaw($groupSelect . ', COUNT(*) AS cnt')
-      ->groupBy($group == 'order_time' ? 'date' : $groupSelect);
+      $q->where('campaigns.geo', $geo);
+    })
+    ->when($request->filled('affiliate_id'), function ($q) use ($request) {
+      $q->where(
+        'profiles.affiliate_id',
+        (string) $request->affiliate_id
+      );
+    })
+    ->where('click_summaries.user_id', '!=', 8)
+    ->selectRaw(
+      $groupSelect . ', SUM(click_summaries.total_clicks) AS cnt'
+    )
+    ->groupBy($group == 'order_time' ? 'date' : $groupSelect);
 
     return $clicks;
   }
