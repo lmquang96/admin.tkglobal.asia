@@ -26,50 +26,25 @@ class ReportService
         $request->merge(['keyword' => $request->groupValue]);
       }
 
-      $hasCampaignFilter = $request->anyFilled([
-        'keyword',
-        'by_business',
-      ]);
-
-      $hasProfileFilter = $request->filled('affiliate_id');
-
-      $hasSubFilter = $request->anyFilled([
-        'sub1',
-        'sub2',
-        'sub3',
-        'sub4',
-      ]);
-
       $query = Conversion::query()
-      ->when($hasProfileFilter, function ($q) {
-        $q->join(
-          'profiles',
-          'profiles.user_id',
-          '=',
-          'conversions.user_id'
-        );
-      })
-      ->when($hasCampaignFilter, function ($q) {
-        $q->join(
-          'campaigns',
-          'campaigns.id',
-          '=',
-          'conversions.campaign_id'
-        );
-      })
-      ->when($hasSubFilter, function ($q) {
-        $q->join(
-          'clicks',
-          'clicks.id',
-          '=',
-          'conversions.click_id'
-        )->join(
-          'link_histories',
-          'link_histories.id',
-          '=',
-          'clicks.link_history_id'
-        );
-      })
+      ->join(
+        'profiles',
+        'profiles.user_id',
+        '=',
+        'conversions.user_id'
+      )
+      ->join(
+        'campaigns',
+        'campaigns.id',
+        '=',
+        'conversions.campaign_id'
+      )
+      ->join(
+        'users',
+        'users.id',
+        '=',
+        'conversions.user_id'
+      )
       ->when($request->filled('date'), function ($q) use ($request) {
         $dateArray = explode(' - ', $request->date);
 
@@ -132,7 +107,7 @@ class ReportService
       foreach (['sub1', 'sub2', 'sub3', 'sub4'] as $field) {
         if ($request->filled($field)) {
           $query->where(
-            "link_histories.{$field}",
+            "conversions.{$field}",
             'like',
             '%' . $request->input($field) . '%'
           );
@@ -140,41 +115,6 @@ class ReportService
       }
 
       $data = (clone $query)
-      ->when(!$hasProfileFilter, function ($q) {
-        $q->join(
-          'profiles',
-          'profiles.user_id',
-          '=',
-          'conversions.user_id'
-        );
-      })
-      ->when(!$hasCampaignFilter, function ($q) {
-        $q->join(
-          'campaigns',
-          'campaigns.id',
-          '=',
-          'conversions.campaign_id'
-        );
-      })
-      ->when(!$hasSubFilter, function ($q) {
-        $q->join(
-          'clicks',
-          'clicks.id',
-          '=',
-          'conversions.click_id'
-        )->join(
-          'link_histories',
-          'link_histories.id',
-          '=',
-          'clicks.link_history_id'
-        );
-      })
-      ->join(
-        'users',
-        'users.id',
-        '=',
-        'conversions.user_id'
-      )
       ->select(
         'conversions.code',
         'conversions.order_time',
@@ -187,7 +127,7 @@ class ReportService
         'conversions.commission_sys',
         'conversions.status',
 
-        'clicks.created_at as click_time',
+        'conversions.click_time as click_time',
 
         'campaigns.name as campaign',
 
@@ -196,10 +136,10 @@ class ReportService
 
         'profiles.affiliate_id',
 
-        'link_histories.sub1',
-        'link_histories.sub2',
-        'link_histories.sub3',
-        'link_histories.sub4'
+        'conversions.sub1',
+        'conversions.sub2',
+        'conversions.sub3',
+        'conversions.sub4'
       );
 
       return $data;
