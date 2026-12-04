@@ -43,14 +43,27 @@ class Utilities extends Controller
           $clickData = Click::where('code', '174e2fc08290a00947988d3bcd7509053c924030')->first();
         }
 
-        if (!empty($sub1) && $clickData->linkHistory) {
-          $clickData->linkHistory->update([
-            'sub1' => $sub1,
-            'sub2' => $sub2,
-            'sub3' => $sub3,
-            'sub4' => $sub4
-          ]);
+        if (!empty($sub1)) {
+          $updateSubId['sub1'] = $sub1;
         }
+
+        if (!empty($sub2)) {
+          $updateSubId['sub2'] = $sub2;
+        }
+
+        if (!empty($sub3)) {
+          $updateSubId['sub3'] = $sub3;
+        }
+
+        if (!empty($sub4)) {
+          $updateSubId['sub4'] = $sub4;
+        }
+
+        if (count($updateSubId) > 0) {
+          $clickData->linkHistory->update($updateSubId);
+        }
+
+        $clickData->linkHistory->fresh();
 
         $userId = $clickData->linkHistory->user_id;
         $clickId = $clickData->id;
@@ -94,7 +107,12 @@ class Utilities extends Controller
           'click_id' => $clickId,
           'user_id' => $userId,
           'created_at' => Carbon::now(),
-          'updated_at' => Carbon::now()
+          'updated_at' => Carbon::now(),
+          'sub1' => $clickData->linkHistory->sub1,
+          'sub2' => $clickData->linkHistory->sub2,
+          'sub3' => $clickData->linkHistory->sub3,
+          'sub4' => $clickData->linkHistory->sub4,
+          'click_time' => $clickData->created_at
         ];
       }
     }
