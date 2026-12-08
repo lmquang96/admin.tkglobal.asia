@@ -87,7 +87,7 @@ class Utilities extends Controller
         $commissionPub = $sumcom * $pubRate / (self::VAT_RATE * $foreignVAT);
         $commissionSys = $sumcom * $sysRate / (self::VAT_RATE * $foreignVAT);
 
-        $sales = floatval($sales) / ($saleVAT * $foreignVAT);
+        $sales = floatval($sales) / (self::VAT_RATE * $foreignVAT);
 
         $productCode = $row['item_id'].'_'.$row['id_model'].($row['promotion_id'] ? '_'.$row['promotion_id'] : '');
         $productName = $row['ten_item'].' | '.$row['ten_shop'];
