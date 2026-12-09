@@ -28,8 +28,8 @@ class Performance
 
     return [
       'group' => $groupValue,
-      'clickCount' => $clickByGroupId,
-      'cnt' => $item->cnt,
+      'clickCount' => $clickByGroupId != 0 ? $clickByGroupId : 0,
+      'cnt' => $item->cnt != 0 ? $item->cnt : 0,
       'total_price' => $item->total_price,
       'total_com' => $item->total_com,
       'total_com_sys' => $item->total_com_sys,
