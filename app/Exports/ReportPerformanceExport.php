@@ -58,7 +58,7 @@ class ReportPerformanceExport implements FromCollection, WithHeadings
     $data = $data->get();
 
     if ($group == 'order_time') {
-      $groupSelect = "date_format(clicks.created_at, '%Y-%m-%d') date";
+      $groupSelect = "date_format(click_summaries.date, '%Y-%m-%d') date";
     }
     
     $clicks = $this->reportService->getPerformanceClickQueryBuilderObject($this->request, $group, $groupSelect);
