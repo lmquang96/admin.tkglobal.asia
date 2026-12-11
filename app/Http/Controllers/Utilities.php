@@ -28,6 +28,7 @@ class Utilities extends Controller
     foreach ($array as $sheet) {
       foreach ($sheet as $key => $row) {
         // dd($row);
+        $updateSubId = [];
         $pubRate = 0.8;
         $sysRate = 0.2;
 
