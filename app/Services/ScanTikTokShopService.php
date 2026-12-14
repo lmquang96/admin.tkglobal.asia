@@ -68,8 +68,6 @@ class ScanTikTokShopService
 
       $result = $response->json();
 
-      dd($result);
-
       $pageToken = data_get($result, 'data.next_page_token');
 
       $totalItem = data_get($result, 'data.total_count');
@@ -152,22 +150,22 @@ class ScanTikTokShopService
       $chunks = array_chunk($insertData, 100);
 
       foreach ($chunks as $key => $chunk) {
-        Conversion::upsert(
-          $chunk,
-          [
-            'campaign_id',
-            'order_code',
-            'product_code',
-          ],
-          [
-            'unit_price',
-            'quantity',
-            'commission_pub',
-            'commission_sys',
-            'status',
-            'updated_at',
-          ]
-        );
+        // Conversion::upsert(
+        //   $chunk,
+        //   [
+        //     'campaign_id',
+        //     'order_code',
+        //     'product_code',
+        //   ],
+        //   [
+        //     'unit_price',
+        //     'quantity',
+        //     'commission_pub',
+        //     'commission_sys',
+        //     'status',
+        //     'updated_at',
+        //   ]
+        // );
 
         foreach ($chunk as $key => $item) {
           $this->callUserPostback($item, $cidinfo);
@@ -203,6 +201,7 @@ class ScanTikTokShopService
         ->get($url, $queryArray);
 
         Log::info('===============');
+        Log::info('Campaign: Tiktokshop');
         Log::info('Request:' . $url . '?' . http_build_query($queryArray));
         Log::info('Response: ' . $response->json());
         Log::info('===============');
