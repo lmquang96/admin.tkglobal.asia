@@ -188,7 +188,7 @@ class ScanTikTokShopService
           'status' => 'lead'
         ];
 
-        $response = Http::connectTimeout(15)
+        $response = Http::connectTimeout(20)
         ->timeout(30)
         ->retry(2, 3000, function ($exception) {
         return $exception instanceof
