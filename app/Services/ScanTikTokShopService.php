@@ -204,6 +204,7 @@ class ScanTikTokShopService
         Log::info('Campaign: Tiktokshop');
         Log::info('Request:' . $url . '?' . http_build_query($queryArray));
         Log::info('Response: ' . $response->json());
+        Log::info('Status Code: ' . $response->status());
         Log::info('===============');
 
         sleep(2);
