@@ -150,22 +150,22 @@ class ScanTikTokShopService
       $chunks = array_chunk($insertData, 100);
 
       foreach ($chunks as $key => $chunk) {
-        // Conversion::upsert(
-        //   $chunk,
-        //   [
-        //     'campaign_id',
-        //     'order_code',
-        //     'product_code',
-        //   ],
-        //   [
-        //     'unit_price',
-        //     'quantity',
-        //     'commission_pub',
-        //     'commission_sys',
-        //     'status',
-        //     'updated_at',
-        //   ]
-        // );
+        Conversion::upsert(
+          $chunk,
+          [
+            'campaign_id',
+            'order_code',
+            'product_code',
+          ],
+          [
+            'unit_price',
+            'quantity',
+            'commission_pub',
+            'commission_sys',
+            'status',
+            'updated_at',
+          ]
+        );
 
         foreach ($chunk as $key => $item) {
           $this->callUserPostback($item, $cidinfo);
