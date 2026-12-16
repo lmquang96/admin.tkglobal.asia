@@ -12,10 +12,19 @@ use App\Http\Controllers\User;
 use App\Http\Controllers\Utilities;
 use App\Http\Controllers\Integration;
 use App\Http\Controllers\CommissionRate;
+use App\Http\Controllers\Upload;
 
 Route::get('/login', [Authenticate::class, 'login'])->name('login');
 Route::post('/authenticate', [Authenticate::class, 'authenticate'])->name('authenticate');
 Route::post('/logout', [Authenticate::class, 'logout'])->name('logout');
+
+Route::prefix('uploadOrder')->group(function () {
+  // Route::post('/upload', [Upload::class, 'upload']);
+  
+  // Route::post('/update', [Upload::class, 'update']);
+});
+
+Route::post('/upload-order', [Upload::class, 'upload']);
 
 Route::middleware(['auth', 'verified'])->group(function () {
   Route::get('/', [Dashboard::class, 'index'])->name('dashboard');
@@ -79,8 +88,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [CommissionRate::class, 'index'])->name('commission-rate');
     Route::post('/', [CommissionRate::class, 'create'])->name('commission-rate-create');
   });
-
-  Route::get('/export-test', function () {
-    dd('ok');
-});
 });

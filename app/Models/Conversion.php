@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class Conversion extends Model
 {
+    protected $fillable = ['code'];
+
     public function campaign()
     {
         return $this->belongsTo(Campaign::class);
