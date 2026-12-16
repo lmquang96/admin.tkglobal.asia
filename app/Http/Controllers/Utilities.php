@@ -27,7 +27,6 @@ class Utilities extends Controller
 
     foreach ($array as $sheet) {
       foreach ($sheet as $key => $row) {
-        dd($row);
         $updateSubId = [];
         $pubRate = 0.8;
         $sysRate = 0.2;
@@ -79,6 +78,14 @@ class Utilities extends Controller
         $quantity = $row['so_luong'];
         $sumcom = $row['tong_hoa_hong_san_phamd'];
         $status = 'Pending';
+
+        if ($row['trang_thai_dat_hang'] == 'Hoàn thành') {
+          $status = 'Approved';
+        }
+
+        if ($row['trang_thai_dat_hang'] == 'Đã hủy') {
+          $status = 'Cancelled';
+        }
 
         $accountType = Profile::where('user_id', $userId)->pluck('account_type')->first();
 
