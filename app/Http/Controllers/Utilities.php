@@ -143,8 +143,9 @@ class Utilities extends Controller
             'commission_pub',
             'commission_sys',
             'updated_at',
-            'comment',
-            'order_time'
+            // 'comment',
+            'order_time',
+            'status'
           ]
         );
       }
