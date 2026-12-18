@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Conversion;
 use App\Models\Click;
+use App\Models\ClickSummary;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Cache;
@@ -71,13 +72,13 @@ class Dashboard extends Controller
 
     $totalConversion = $query->count();
 
-    $clickCount = Click::query()
-    ->whereBetween('clicks.created_at', [$sDate.' 00:00:00', $eDate.' 23:59:59'])
+    $clickCount = ClickSummary::query()
+    ->whereBetween('click_summaries.date', [$sDate.' 00:00:00', $eDate.' 23:59:59'])
     ->when($byBusiness && !empty($byBusiness), function($q) use($byBusiness) {
       $geo = $byBusiness == 'TKFUNNEL' ? 'hk' : 'vn';
       return $q
-        ->join('link_histories', 'link_histories.id', '=', 'clicks.link_history_id')
-        ->join('campaigns', 'campaigns.id', '=', 'link_histories.campaign_id')
+        // ->join('link_histories', 'link_histories.id', '=', 'clicks.link_history_id')
+        ->join('campaigns', 'campaigns.id', '=', 'click_summaries.campaign_id')
         ->where('campaigns.geo', $geo);
     })
     ->selectRaw('count(*) cnt')
@@ -156,15 +157,15 @@ class Dashboard extends Controller
   }
 
   function getClickData($sDate, $eDate, $byBusiness) {
-    $query = Click::query()
-    ->join('link_histories', 'link_histories.id', '=', 'clicks.link_history_id')
-    ->whereBetween('clicks.created_at', [$sDate.' 00:00:00', $eDate.' 23:59:59'])
+    $query = ClickSummary::query()
+    // ->join('link_histories', 'link_histories.id', '=', 'clicks.link_history_id')
+    ->whereBetween('click_summaries.date', [$sDate.' 00:00:00', $eDate.' 23:59:59'])
     ->when($byBusiness && !empty($byBusiness), function($q) use($byBusiness) {
       $geo = $byBusiness == 'TKFUNNEL' ? 'hk' : 'vn';
       return $q->join('campaigns', 'campaigns.id', '=', 'link_histories.campaign_id')
         ->where('campaigns.geo', $geo);
     })
-    ->selectRaw("DATE_FORMAT(clicks.created_at, '%Y-%m-%d') as time, count(clicks.id) as cnt")
+    ->selectRaw("DATE_FORMAT(click_summaries.date, '%Y-%m-%d') as time, sum(click_summaries.total_clicks) as cnt")
     ->groupBy('time')
     ->pluck('cnt', 'time');
 
