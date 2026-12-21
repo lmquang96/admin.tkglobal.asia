@@ -106,8 +106,8 @@ class PostbackEventService
             );
 
             $configs = $this->configService->resolveConfigs(
-                // $conversion->user_id,
-                8,
+                $conversion->user_id,
+                // 8,
                 $conversion->campaign_id,
                 $event
             );

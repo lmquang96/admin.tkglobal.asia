@@ -26,4 +26,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // $schedule->command('app:conversions-scan')->everyTenMinutes();
         // $schedule->command('app:partnerize-scan ' . $preDate . ' ' . $date)->everyTwoHours();
         $schedule->command('app:tiktokshop-scan ' . $preDate)->dailyAt('09:40')->withoutOverlapping();
+        $schedule->command('app:click-scan ' . $date)->hourly()->withoutOverlapping();
+        $schedule->command('app:click-scan ' . $preDate)->dailyAt('00:05')->withoutOverlapping();
     })->create();
