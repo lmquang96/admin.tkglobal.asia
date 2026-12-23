@@ -70,4 +70,23 @@ class PostbackAttemptRepository
             ->orderBy('attempt_number')
             ->get();
     }
+
+    public function markAsInterrupted(
+        int $deliveryId,
+        int $attemptNumber,
+        string $error
+    ): bool {
+        return PostbackAttempt::query()
+            ->where('postback_delivery_id', $deliveryId)
+            ->where('attempt_number', $attemptNumber)
+            ->whereNull('finished_at')
+            ->update([
+                'is_success' => null,
+                'http_status' => null,
+                'response_body' => null,
+                'error_message' => $error,
+                'duration_ms' => null,
+                'finished_at' => now(),
+            ]) === 1;
+    }
 }

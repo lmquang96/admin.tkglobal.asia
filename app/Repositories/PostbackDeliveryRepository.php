@@ -7,6 +7,8 @@ use App\Enums\Postback\PostbackStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\LazyCollection;
 
 class PostbackDeliveryRepository
 {
@@ -126,5 +128,63 @@ class PostbackDeliveryRepository
                 'processing_token' => null,
                 'processing_until' => null,
             ]) === 1;
+    }
+
+    private function dueDeliveriesQuery(): Builder
+    {
+        return PostbackDelivery::query()
+            ->whereIn('status', [
+                PostbackStatus::PENDING->value,
+                PostbackStatus::RETRYING->value,
+            ])
+            ->where('next_retry_at', '<=', now())
+            ->whereColumn('attempt_count', '<', 'max_attempts');
+    }
+
+    public function getDueDeliveryIds(
+        int $chunkSize = 200
+    ): LazyCollection {
+        return $this->dueDeliveriesQuery()
+            ->select('id')
+            ->lazyById($chunkSize)
+            ->pluck('id');
+    }
+
+    public function countDueDeliveries(): int
+    {
+        return $this->dueDeliveriesQuery()->count();
+    }
+
+    private function expiredProcessingQuery(): Builder
+    {
+        return PostbackDelivery::query()
+            ->where('status', PostbackStatus::PROCESSING->value)
+            ->whereNotNull('processing_until')
+            ->where('processing_until', '<=', now());
+    }
+
+    public function getExpiredProcessingIds(
+        int $chunkSize = 200
+    ): LazyCollection {
+        return $this->expiredProcessingQuery()
+            ->select('id')
+            ->lazyById($chunkSize)
+            ->pluck('id');
+    }
+
+    public function countExpiredProcessing(): int
+    {
+        return $this->expiredProcessingQuery()->count();
+    }
+
+    public function lockExpiredProcessing(
+        int $id
+    ): ?PostbackDelivery {
+        return PostbackDelivery::query()
+            ->where('id', $id)
+            ->where('status', PostbackStatus::PROCESSING->value)
+            ->where('processing_until', '<=', now())
+            ->lockForUpdate()
+            ->first();
     }
 }

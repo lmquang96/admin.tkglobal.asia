@@ -89,7 +89,7 @@ class ScanTikTokShopService
         }
 
         $items = data_get($order, 'skus');
-        foreach ($items as $key => $item) {
+        foreach ($items as $subkey => $item) {
           $price = data_get($item, 'price.amount') ? (int) preg_replace('/[^\d]/u', '', data_get($item, 'price.amount')) : 0;
           $sumcom = data_get($item, 'estimated_standard_commission.amount') ? (int) preg_replace('/[^\d]/u', '', data_get($item, 'estimated_standard_commission.amount')) : 0;
           $clickId = data_get($item, 'trace_info.id');
@@ -120,7 +120,7 @@ class ScanTikTokShopService
           $comRate = floatval($comRate);
 
           $insertData[] = [
-            'code' => sha1(time() + $key),
+            'code' => sha1(time() + ($key * 10 + $subkey)),
             'order_code' => $order['id'],
             'order_time' => Carbon::createFromTimestamp($order['create_time'])->format('Y-m-d H:i:s'),
             'unit_price' => floatval($price) / ($saleVAT * $foreignVAT),
